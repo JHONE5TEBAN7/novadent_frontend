@@ -11,19 +11,31 @@ import NotFound from './pages/NotFound.jsx';
 import Profile from './pages/Profile.jsx';
 import Users from './pages/Users.jsx';
 import AccessDenied from './pages/AccessDenied.jsx';
+import PatientHome from './pages/PatientHome.jsx';
 
 const routeRoles = {
-  '/dashboard': ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA'],
-  '/appointments': ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA', 'PACIENTE'],
-  '/patients': ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA'],
-  '/dentists': ['ADMINISTRADOR', 'PACIENTE'],
-  '/profile': ['PACIENTE'],
-  '/users': ['ADMINISTRADOR'],
+  '/dashboard': ['admin', 'doctor', 'receptionist'],
+  '/appointments': ['admin', 'doctor', 'receptionist', 'patient'],
+  '/patients': ['admin', 'doctor', 'receptionist'],
+  '/dentists': ['admin', 'patient'],
+  '/profile': ['patient'],
+  '/users': ['admin'],
 };
+
+function normalizeRole(role) {
+  const value = String(role ?? '').trim().toLowerCase();
+  return {
+    administrador: 'admin',
+    odontologo: 'doctor',
+    recepcionista: 'receptionist',
+    paciente: 'patient',
+  }[value] ?? value;
+}
 
 function RoleRoute({ allowed, children }) {
   const { user } = useAuth();
-  if (!allowed.includes(user?.role)) return <AccessDenied />;
+  const role = normalizeRole(user?.role);
+  if (!allowed.includes(role)) return <AccessDenied />;
   return children;
 }
 
@@ -39,7 +51,7 @@ function ProtectedLayout() {
         <Navbar />
         <main className="page-content">
           <Routes>
-            <Route path="/" element={<Navigate to={user.role === 'PACIENTE' ? '/appointments' : '/dashboard'} replace />} />
+            <Route path="/" element={normalizeRole(user.role) === 'patient' ? <PatientHome /> : <Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<RoleRoute allowed={routeRoles['/dashboard']}><Dashboard /></RoleRoute>} />
             <Route path="/appointments" element={<RoleRoute allowed={routeRoles['/appointments']}><Appointments /></RoleRoute>} />
             <Route path="/patients" element={<RoleRoute allowed={routeRoles['/patients']}><Patients /></RoleRoute>} />
@@ -56,10 +68,11 @@ function ProtectedLayout() {
 
 export default function App() {
   const { user } = useAuth();
+  const isPatient = normalizeRole(user?.role) === 'patient';
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to={user.role === 'PACIENTE' ? '/appointments' : '/dashboard'} replace /> : <Login />} />
+      <Route path="/login" element={user ? <Navigate to={isPatient ? '/' : '/dashboard'} replace /> : <Login />} />
       <Route path="/*" element={<ProtectedLayout />} />
     </Routes>
   );

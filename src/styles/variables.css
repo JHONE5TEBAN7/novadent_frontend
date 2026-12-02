@@ -1,7 +1,7 @@
 :root {
   font-family: 'DM Sans', sans-serif;
   color: #233746;
-  background: #f3f8fb;
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
@@ -20,6 +20,30 @@
   --amber-soft: #fff5e3;
   --line: #e7eef2;
   --surface: #ffffff;
+  --page-bg: #f3f8fb;
   --shadow: 0 12px 34px rgba(34, 75, 96, 0.07);
   --sidebar-width: 248px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #e2edf2;
+  background: #111c24;
+  --ink: #e2edf2;
+  --muted: #9aadb8;
+  --blue: #69b8dc;
+  --blue-dark: #91d0eb;
+  --blue-soft: #203b4a;
+  --cyan: #66c5ce;
+  --cyan-soft: #1d3a40;
+  --coral: #ed927e;
+  --coral-soft: #432b2b;
+  --green: #6ac2a5;
+  --green-soft: #1f3c35;
+  --amber: #e6b96c;
+  --amber-soft: #443823;
+  --line: #2b3b46;
+  --surface: #1a2933;
+  --page-bg: #111c24;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .2);
 }

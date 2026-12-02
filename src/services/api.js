@@ -15,7 +15,16 @@ export async function apiRequest(path, options = {}) {
   });
 
   if (!response.ok) {
-    const message = await response.text();
+    const responseBody = await response.text();
+    let message = responseBody;
+
+    try {
+      const errorData = JSON.parse(responseBody);
+      if (typeof errorData.message === 'string') message = errorData.message;
+    } catch {
+      // Keep plain-text API errors as-is.
+    }
+
     throw new Error(message || `Error HTTP ${response.status}`);
   }
 

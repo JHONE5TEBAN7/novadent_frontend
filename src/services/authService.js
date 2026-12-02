@@ -53,6 +53,10 @@ export function logout() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
 export async function registerPatient(data) {
   if (!useMocks) return api.post('/auth/register', { ...data, role: 'PACIENTE' });
 

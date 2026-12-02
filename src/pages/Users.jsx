@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { listUsers, updateUserRole } from '../services/authService.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const roles = ['ADMINISTRADOR', 'ODONTOLOGO', 'RECEPCIONISTA', 'PACIENTE'];
+const roles = ['admin', 'doctor', 'receptionist', 'patient'];
 
 export default function Users() {
   const [users, setUsers] = useState([]);

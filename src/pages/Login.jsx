@@ -9,10 +9,10 @@ import PhoneInput, { isPossiblePhoneNumber } from 'react-phone-number-input';
 import { registerPatient } from '../services/authService.js';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, sessionExpired, dismissSessionExpired } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@novadent.co');
-  const [password, setPassword] = useState('novadent2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [mode, setMode] = useState('login');
@@ -26,7 +26,8 @@ export default function Login() {
     if (password.length < 6) return setError('La contraseña debe tener al menos 6 caracteres.');
     try {
       const loggedUser = await login({ email, password });
-      navigate(loggedUser.role === 'PACIENTE' ? '/appointments' : '/dashboard', { replace: true });
+      const role = String(loggedUser.role ?? '').trim().toLowerCase();
+      navigate(['patient', 'paciente'].includes(role) ? '/' : '/dashboard', { replace: true });
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : 'No fue posible iniciar sesión.');
     }
@@ -68,6 +69,17 @@ export default function Login() {
           <div className="mobile-login-brand"><img src={logo} alt="" /><span>nova<span>dent</span></span></div>
           <div className="login-welcome"><span className="eyebrow">BIENVENIDO DE NUEVO</span><h2>Inicia sesión</h2><p>Ingresa tus datos para acceder al panel de tu clínica.</p></div>
           <div className="auth-tabs"><button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); }}>Iniciar sesión</button><button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError(''); setNotice(''); }}>Registrarse</button></div>
+          {mode === 'login' && sessionExpired && (
+          <div className="form-alert" role="alert">
+            <p>
+              Tu sesión ha caducado por seguridad. Vuelve a iniciar sesión para
+              continuar utilizando nuestros servicios.
+            </p>
+            <button type="button" onClick={dismissSessionExpired}>
+              Entendido
+            </button>
+          </div>
+)}
           {mode === 'login' ? <form className="login-form" onSubmit={handleSubmit} noValidate>
             <Input id="login-email" label="Correo electrónico" type="email" autoComplete="email" value={email} placeholder="nombre@clinica.com" onChange={(event) => setEmail(event.target.value)} required />
             <Input id="login-password" label="Contraseña" type="password" autoComplete="current-password" value={password} placeholder="Ingresa tu contraseña" onChange={(event) => setPassword(event.target.value)} required />
