@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { appointmentService } from '../services/appointmentService.js';
 import { patientService } from '../services/patientService.js';
 import { dentistService } from '../services/dentistService.js';
+import { findDentistForUser } from '../utils/dentistIdentity.js';
 
 const emptyForm = { patientId: '', dentistId: '', date: '', status: 'Pendiente', reason: '' };
 
@@ -149,12 +150,8 @@ export default function Appointments() {
     user?.email && patient.email?.trim().toLowerCase() === user.email.trim().toLowerCase()
   );
   const currentPatientId = currentPatient?.id ?? user?.patientId;
-  const currentDentist = dentists.find((dentist) =>
-    user?.dentistId != null && String(dentist.id) === String(user.dentistId)
-  ) ?? dentists.find((dentist) =>
-    user?.email && dentist.email?.trim().toLowerCase() === user.email.trim().toLowerCase()
-  );
-  const currentDentistId = currentDentist?.id ?? user?.dentistId;
+  const currentDentist = findDentistForUser(dentists, user);
+  const currentDentistId = currentDentist?.id;
   const doctorPatientIds = new Set([
     ...(user?.patientIds ?? []).map(String),
     ...appointments

@@ -8,6 +8,7 @@ import { appointmentService } from '../services/appointmentService.js';
 import { dentistService } from '../services/dentistService.js';
 import PhoneInput, { isPossiblePhoneNumber } from 'react-phone-number-input';
 import { useAuth } from '../context/AuthContext.jsx';
+import { findDentistForUser } from '../utils/dentistIdentity.js';
 
 const emptyForm = { name: '', document: '', phone: '', email: '' };
 
@@ -39,12 +40,8 @@ export default function Patients() {
           appointmentService.list(),
           dentistService.list(),
         ]);
-        const dentist = dentists.find((item) =>
-          user?.dentistId != null && String(item.id) === String(user.dentistId)
-        ) ?? dentists.find((item) =>
-          user?.email && item.email?.trim().toLowerCase() === user.email.trim().toLowerCase()
-        );
-        const dentistId = dentist?.id ?? user?.dentistId;
+        const dentist = findDentistForUser(dentists, user);
+        const dentistId = dentist?.id;
         const linkedPatientIds = new Set([
           ...(user?.patientIds ?? []).map(String),
           ...appointments
@@ -62,7 +59,7 @@ export default function Patients() {
     }
   }
 
-  useEffect(() => { loadPatients(); }, [role, user?.dentistId, user?.email]);
+  useEffect(() => { loadPatients(); }, [role, user?.id, user?.dentistId, user?.email]);
 
   function openForm(patient = null) {
     setEditing(patient);

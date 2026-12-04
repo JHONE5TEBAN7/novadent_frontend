@@ -7,6 +7,7 @@ import { appointmentService } from '../services/appointmentService.js';
 import { patientService } from '../services/patientService.js';
 import { dentistService } from '../services/dentistService.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { findDentistForUser } from '../utils/dentistIdentity.js';
 
 const weekday = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -56,12 +57,8 @@ export default function Dashboard() {
     };
   }, []);
 
-  const dentist = data.dentists.find((item) =>
-    user?.dentistId != null && String(item.id) === String(user.dentistId)
-  ) ?? data.dentists.find((item) =>
-    user?.email && item.email?.trim().toLowerCase() === user.email.trim().toLowerCase()
-  );
-  const dentistId = dentist?.id ?? user?.dentistId;
+  const dentist = findDentistForUser(data.dentists, user);
+  const dentistId = dentist?.id;
   const dentistLinkMissing = dataLoaded && !loadError && isDoctor && dentistId == null;
   const scopedAppointments = isDoctor
     ? data.appointments.filter((item) =>
